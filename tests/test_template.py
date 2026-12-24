@@ -108,6 +108,7 @@ def test_generated_ci_pins_actions_to_commits_and_limits_the_token(tmp_path):
         assert re.search(r"@[0-9a-f]{40} # v\d", line), line
     assert re.search(r"^permissions:\n  contents: read$", ci, re.MULTILINE)
     assert "${{ matrix.os }}" in ci and "${{ secrets.GITHUB_TOKEN }}" in ci
+    assert re.search(r"secrets:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: read", ci)
 
 
 def test_repository_ci_pins_actions_to_commits_and_limits_the_token():
