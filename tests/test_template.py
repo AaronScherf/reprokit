@@ -100,6 +100,24 @@ def test_generated_ci_runs_validate_and_secret_scan(tmp_path):
     assert ci.index("uv run reprokit quick-check") < ci.index("uv run reprokit validate") < ci.index("uv run pytest")
 
 
+def test_generated_ci_pins_actions_to_commits_and_limits_the_token(tmp_path):
+    ci = (generate(tmp_path) / ".github/workflows/ci.yml").read_text()
+    uses = [line for line in ci.splitlines() if "uses:" in line]
+    assert len(uses) == 4
+    for line in uses:
+        assert re.search(r"@[0-9a-f]{40} # v\d", line), line
+    assert re.search(r"^permissions:\n  contents: read$", ci, re.MULTILINE)
+    assert "${{ matrix.os }}" in ci and "${{ secrets.GITHUB_TOKEN }}" in ci
+    assert re.search(r"secrets:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: read", ci)
+
+
+def test_repository_ci_pins_actions_to_commits_and_limits_the_token():
+    ci = (Path(__file__).parent.parent / ".github" / "workflows" / "ci.yml").read_text()
+    for line in (line for line in ci.splitlines() if "uses:" in line):
+        assert re.search(r"@[0-9a-f]{40} # v\d", line), line
+    assert re.search(r"^permissions:\n  contents: read$", ci, re.MULTILINE)
+
+
 def test_generated_dependency_pins_v03_tag(tmp_path):
     pyproject = (generate(tmp_path) / "pyproject.toml").read_text()
     assert "github.com/AaronScherf/reprokit@v0.4.0" in pyproject

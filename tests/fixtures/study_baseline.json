@@ -1,7 +1,7 @@
 {
   ".env.example": "d1856c914f2a952f10f41a840f45c6e4c272d1588e1ae3843eff61bab3bf119f",
   ".gitattributes": "6fc83cb1b454a34e8553f763639dd6bd92d6470067040f9cccaf93b6ef07f2e8",
-  ".github/workflows/ci.yml": "0351327872fd7c9ccd02514d8bc941289fc8f13ac9b3d8a7140a8d6fda7243fd",
+  ".github/workflows/ci.yml": "1e7094b6bb829a02114eca956e666072ec2f31c93a7894ebcf6b9c1949883577",
   ".gitignore": "3a3c9d24aab0286ee731c3f035dab9dbda422ec219e48a8df0759ba84e490e0c",
   "AGENTS.md": "f0886bdcc6cbcb1287de83d44da0ef7759b72cc0e3f258c805926d4183ca497a",
   "CITATION.cff": "c6dba76960415f1c6909d7603942e4ff74e6112bf08d7dc862935a9f26b3dc4c",
