@@ -104,6 +104,7 @@ def test_generated_ci_pins_actions_to_commits_and_limits_the_token(tmp_path):
     ci = (generate(tmp_path) / ".github/workflows/ci.yml").read_text()
     uses = [line for line in ci.splitlines() if "uses:" in line]
     assert len(uses) == 4
+    assert any("gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3" in line for line in uses)
     for line in uses:
         assert re.search(r"@[0-9a-f]{40} # v\d", line), line
     assert re.search(r"^permissions:\n  contents: read$", ci, re.MULTILINE)

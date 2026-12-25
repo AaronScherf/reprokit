@@ -8,7 +8,8 @@ All notable changes to this project are documented here. Format follows Keep a C
   commit SHA (with the tag as a comment) and set `permissions: contents: read` (the generated secret-scan job
   also gets `pull-requests: read`, which the scan uses to list a pull request's commits), so a moved or hijacked
   tag cannot run in generated projects. Pinned: `actions/checkout` v4, `astral-sh/setup-uv` v5 (template) and v6 (this
-  repository), `gitleaks/gitleaks-action` v2. Projects generated earlier keep their old workflow until re-rendered.
+  repository), `gitleaks/gitleaks-action` v3 (Node 24 runtime; v2 runs on Node 20, which GitHub is retiring, and has
+  the same inputs and behaviour). Projects generated earlier keep their old workflow until re-rendered.
 
 ## [0.4.0] - 2026-11-07
 
