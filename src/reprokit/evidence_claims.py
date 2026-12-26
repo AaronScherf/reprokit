@@ -20,13 +20,16 @@ def _blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
 
 
-def _without_code(text: str) -> str:
-    """Normalize newlines and blank out fenced code blocks and inline code spans, keeping line numbers."""
-    lines, fence = text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), None
+def _scan(text: str) -> tuple[str, int | None]:
+    """Blank out fenced code blocks and inline code spans, keeping line numbers.
+
+    Returns the blanked text (newlines normalized) and the 1-based line of a fence that is never closed, if any.
+    """
+    lines, fence, opened = text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), None, None
     for index, line in enumerate(lines):
         opening = _FENCE.match(line)
         if fence is None and opening:
-            fence = opening.group(1) or opening.group(2)
+            fence, opened = opening.group(1) or opening.group(2), index + 1
         elif fence is not None:
             closing = _CLOSE.match(line)
             if closing and closing.group(1)[0] == fence[0] and len(closing.group(1)) >= len(fence):
@@ -34,7 +37,16 @@ def _without_code(text: str) -> str:
         else:
             continue
         lines[index] = _blank(line)
-    return _SPAN.sub(lambda m: _blank(m.group()), "\n".join(lines))
+    return _SPAN.sub(lambda m: _blank(m.group()), "\n".join(lines)), (opened if fence is not None else None)
+
+
+def _without_code(text: str) -> str:
+    return _scan(text)[0]
+
+
+def unclosed_fence_line(text: str) -> int | None:
+    """Return the 1-based line where a code fence opens and is never closed, else None."""
+    return _scan(text)[1]
 
 
 def _line(text: str, offset: int) -> int:
@@ -70,4 +82,7 @@ def check_claims(text: str, manifest: dict, path: str) -> list[Problem]:
             found.append((line, f"The claim cites '{sid}', which is not yet verified (verification_status is {source.get('verification_status')}). Verify the source or remove the citation."))
     for line, marker in malformed_markers(text):
         found.append((line, f"malformed citation marker '{marker}' on line {line}; write [@id] or [@id1; @id2]"))
+    opened = unclosed_fence_line(text)
+    if opened is not None:
+        found.append((opened, f"The code fence opened on line {opened} is never closed, so every citation after it was skipped. Close the fence with a matching ``` or ~~~ line."))
     return [Problem(path, f"line {line}", message) for line, message in sorted(found, key=lambda item: item[0])]

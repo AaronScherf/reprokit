@@ -4,6 +4,28 @@ All notable changes to this project are documented here. Format follows Keep a C
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+- Fix: an unclosed code fence in `synthesis.md` made `validate` skip every citation after it and still pass. It is
+  now a problem naming the line where the fence opens.
+- Fix: a problem with no location printed `path: : message`; it now prints `path: message`.
+- New: `reprokit --version`.
+- Template: the generated `AGENTS.md` has a "Git and approvals" section (task branch, explicit-path staging, push,
+  merge, tag and publish only with the owner's approval; no pull request required for every change), `protocol.md`
+  has an "Agent git rules" slot to override it, and the project gets `CLAUDE.md` and `GEMINI.md` pointing at
+  `AGENTS.md`.
+- Template: the repository root is now the Copier source (`copier.yml` moved there with `_subdirectory: template`)
+  and projects record `.copier-answers.yml`, so `copier update` works for projects made from this release on.
+  Use `copier copy gh:AaronScherf/reprokit <dir>` (or `--vcs-ref HEAD .` from a local clone); the old
+  `copier copy template <dir>` no longer asks any questions.
+- Template: `copyright_year` is a required four-digit answer instead of a hard-coded "2026" default.
+- Docs: AI costs are recorded in each extraction record's `cost.usd` (the generated rules wrongly pointed to
+  `compute.yaml`, which describes the machine); README lists every command.
+- CI (template and this repository): `actions/checkout` v7.0.1 and `astral-sh/setup-uv` v10.4.2, both Node 24
+  (the earlier pins ran on Node 20, which GitHub is removing), still pinned to full commit SHAs. checkout v7 only
+  changes `pull_request_target` and `workflow_run` runs, which this CI does not use.
+- The template's default `reprokit_requirement` pins the v0.5.0 tag.
+
 - CI hardening: the template's generated `ci.yml` and this repository's own `ci.yml` pin every action to a full
   commit SHA (with the tag as a comment) and set `permissions: contents: read` (the generated secret-scan job
   also gets `pull-requests: read`, which the scan uses to list a pull request's commits), so a moved or hijacked
