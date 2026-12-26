@@ -2,7 +2,7 @@
 
 Use `uv sync --locked`, `uv run pytest`, and `uv run ruff check`.
 
-Python: use this repository's own `.venv`, never the system Python (it lacks `copier`, `jsonschema` and `pytest`).
+Python: use this repository's own `.venv`, never the system Python (it lacks `copier` and `ruff`, and its package versions are not the locked ones).
 `uv` may not be on the PATH in agent sessions; then call `.venv\Scripts\python.exe -m pytest` and
 `.venv\Scripts\ruff.exe check` directly. Run targeted tests while iterating (the template tests render the project
 many times and take a few minutes); CI runs the full suite on Linux and Windows.
