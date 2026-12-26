@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows Keep a C
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
+- Fix: the generated `secrets` job checked out one commit, so on a pull request gitleaks could not find the PR
+  commit's parent ("unknown revision") and the job failed; push runs passed. The job now checks out the full
+  history (`fetch-depth: 0`, as the `checks` job already did). Found in the first pull-request runs of generated
+  repos on the v0.5.0 workflow; confirmed fixed on one of them.
+- The template's default `reprokit_requirement` pins the v0.5.1 tag.
+
 ## [0.5.0] - 2026-12-25
 
 - Fix: an unclosed code fence in `synthesis.md` made `validate` skip every citation after it and still pass. It is
