@@ -121,6 +121,15 @@ def test_generated_ci_pins_actions_to_commits_and_limits_the_token(tmp_path):
     assert re.search(r"secrets:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: read", ci)
 
 
+def test_generated_secret_scan_checks_out_full_history(tmp_path):
+    # On a pull request a one-commit checkout has no parent for gitleaks to diff against, and the job fails
+    # ("unknown revision"); found in the first live pull-request runs of generated repos.
+    jobs = yaml.safe_load((generate(tmp_path) / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["jobs"]
+    checkout, scan = jobs["secrets"]["steps"]
+    assert "actions/checkout" in checkout["uses"] and checkout["with"]["fetch-depth"] == 0
+    assert "gitleaks/gitleaks-action" in scan["uses"]
+
+
 def test_repository_ci_pins_actions_to_commits_and_limits_the_token():
     ci = (Path(__file__).parent.parent / ".github" / "workflows" / "ci.yml").read_text()
     for line in (line for line in ci.splitlines() if "uses:" in line):
@@ -130,7 +139,7 @@ def test_repository_ci_pins_actions_to_commits_and_limits_the_token():
 
 def test_generated_dependency_pins_v03_tag(tmp_path):
     pyproject = (generate(tmp_path) / "pyproject.toml").read_text()
-    assert "github.com/AaronScherf/reprokit@v0.5.0" in pyproject
+    assert "github.com/AaronScherf/reprokit@v0.5.1" in pyproject
 
 
 def test_generated_project_has_a_passing_unit_test(tmp_path):

@@ -1,7 +1,7 @@
 {
   ".env.example": "d1856c914f2a952f10f41a840f45c6e4c272d1588e1ae3843eff61bab3bf119f",
   ".gitattributes": "6fc83cb1b454a34e8553f763639dd6bd92d6470067040f9cccaf93b6ef07f2e8",
-  ".github/workflows/ci.yml": "ea334dcde482805d5c2206f8bcd8a5c92ca38dcdc81e2137af757ced479bcb54",
+  ".github/workflows/ci.yml": "5ec4b121aab1ef34d9385f0bc67b64d1d891883b9626fc7ba5633ad0b71ec4c2",
   ".gitignore": "3a3c9d24aab0286ee731c3f035dab9dbda422ec219e48a8df0759ba84e490e0c",
   "AGENTS.md": "d979f96de9d32035e1d5d596356f0ac056ac47ec1e128aa5f709e5c4d055e179",
   "agents.yaml": "67f1e4f261173849728e96f287c0c2a8e9354da3fe165e6923d05ea14bedcd3d",
@@ -18,7 +18,7 @@
   "outputs/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "project.yaml": "760370778f9d8d6b8c00d7aaa30cec25c1111d35ef2e60ddf24052eccdc63543",
   "protocol.md": "6bd396c4774a5f7980e2c3f69039db6b4ce088a19abb5833c3e01649e12b5627",
-  "pyproject.toml": "947e357b8535cec8d88d590fe544b908e5187422e2dabb3b38be4e977331dfa2",
+  "pyproject.toml": "07730aa39ac4a74469d8e790d78a7918a65001e808fe648b4f45ddf679b32410",
   "quick_check.py": "5d1ef49a15aa9d7abd8a3684fd039be9b76f0a1088fd818cc3d0124e8d70fe02",
   "README.md": "f9294e5fca99825f942469d6fa7a58c086a7725ec56c675caa48316043d6cdde",
   "tests/test_project.py": "894cce88492d8efd6250244d0e6d8467045624042a1f74dba1c976cfef186b9b"
