@@ -1,3 +1,4 @@
+_subdirectory: template
 _templates_suffix: .jinja
 
 project_name:
@@ -38,12 +39,12 @@ author:
 
 copyright_year:
   type: str
-  default: "2026"
-  help: Year for the license notice
+  help: Four-digit year for the license notice (no default, so a stale year is never filled in for you)
+  validator: "{% if copyright_year | length != 4 or not copyright_year.isdigit() %}Enter a four-digit year, for example 2027.{% endif %}"
 
 reprokit_requirement:
   type: str
-  default: reprokit @ git+https://github.com/AaronScherf/reprokit@v0.4.0
+  default: reprokit @ git+https://github.com/AaronScherf/reprokit@v0.5.0
   help: How this repo installs reprokit (a version, or a git URL pinned to a tag)
 
 screening_pipeline:

@@ -8,4 +8,6 @@ class Problem:
     message: str
 
     def __str__(self) -> str:
+        if not self.location:
+            return f"{self.path}: {self.message}"
         return f"{self.path}: {self.location}: {self.message}"

@@ -5,15 +5,20 @@ import re
 import subprocess
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import copier
 import pytest
+import yaml
 
 from reprokit.cli import main
 
-TEMPLATE = Path(__file__).parent.parent / "template"
-ANSWERS = {"project_name": "Demo Study", "author": "Test Author"}
+# The repository root is the copier source (its copier.yml sets `_subdirectory: template`), so a generated
+# project records a source and version and `copier update` works. TEMPLATE is the folder the files come from.
+ROOT = Path(__file__).parent.parent
+TEMPLATE = ROOT / "template"
+ANSWERS = {"project_name": "Demo Study", "author": "Test Author", "copyright_year": "2026"}
 # Hash listing of a study repo generated with ANSWERS before the evidence variant
 # was added; study output must stay byte-identical to it.
 STUDY_BASELINE = Path(__file__).parent / "fixtures" / "study_baseline.json"
@@ -22,7 +27,10 @@ STUDY_BASELINE = Path(__file__).parent / "fixtures" / "study_baseline.json"
 def generate(tmp_path, **overrides):
     destination = tmp_path / "generated"
     data = {**ANSWERS, "purpose": "side_project", "confidentiality": "public", **overrides}
-    copier.run_copy(str(TEMPLATE), destination, data=data, defaults=True, unsafe=False)
+    # vcs_ref="HEAD" renders the working tree (dirty changes included) rather than the latest tag.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        copier.run_copy(str(ROOT), destination, data=data, defaults=True, unsafe=False, vcs_ref="HEAD")
     return destination
 
 
@@ -34,7 +42,8 @@ def tree_hashes(repo):
     """
     hashes = {}
     for path in sorted(repo.rglob("*")):
-        if path.is_file():
+        # The answers file holds this machine's template path and commit, so it is checked in its own test.
+        if path.is_file() and path.name != ".copier-answers.yml":
             data = path.read_bytes().replace(b"\r\n", b"\n")
             hashes[path.relative_to(repo).as_posix()] = hashlib.sha256(data).hexdigest()
     return hashes
@@ -121,7 +130,7 @@ def test_repository_ci_pins_actions_to_commits_and_limits_the_token():
 
 def test_generated_dependency_pins_v03_tag(tmp_path):
     pyproject = (generate(tmp_path) / "pyproject.toml").read_text()
-    assert "github.com/AaronScherf/reprokit@v0.4.0" in pyproject
+    assert "github.com/AaronScherf/reprokit@v0.5.0" in pyproject
 
 
 def test_generated_project_has_a_passing_unit_test(tmp_path):
@@ -195,7 +204,7 @@ def test_generated_layout_has_data_dirs(tmp_path):
 
 def test_confidentiality_question_is_required(tmp_path):
     with pytest.raises(Exception, match="confidentiality"):
-        copier.run_copy(str(TEMPLATE), tmp_path / "x", data={**ANSWERS, "purpose": "side_project"}, defaults=True, unsafe=False)
+        copier.run_copy(str(ROOT), tmp_path / "x", data={**ANSWERS, "purpose": "side_project"}, defaults=True, unsafe=False, vcs_ref="HEAD")
 
 
 # --- evidence kind -----------------------------------------------------------
@@ -256,7 +265,9 @@ def test_study_repo_has_no_evidence_files(tmp_path):
     with_flag = generate(tmp_path / "a", kind="study", screening_pipeline=True)
     without_flag = generate(tmp_path / "b", kind="study")
     raw = lambda repo: {
-        p.relative_to(repo).as_posix(): p.read_bytes() for p in repo.rglob("*") if p.is_file()
+        p.relative_to(repo).as_posix(): p.read_bytes()
+        for p in repo.rglob("*")
+        if p.is_file() and p.name != ".copier-answers.yml"  # it records the answers, which differ by design
     }
     assert raw(with_flag) == raw(without_flag)
 
@@ -374,3 +385,36 @@ def test_evidence_verification_note_and_env_example(evidence_repo):
     assert "verify-sources" in note and "made-up" in note
     env = (evidence_repo / ".env.example").read_text(encoding="utf-8")
     assert "Names are listed in the README" not in env and "ZOTERO_API_KEY" in env
+
+def test_generated_project_records_answers_so_copier_update_can_find_its_source(tmp_path):
+    answers = yaml.safe_load((generate(tmp_path, kind="evidence") / ".copier-answers.yml").read_text(encoding="utf-8"))
+    assert answers["_src_path"] and "_commit" in answers
+    assert answers["kind"] == "evidence" and answers["project_name"] == "Demo Study"
+
+
+@pytest.mark.parametrize("kind", ["study", "evidence"])
+def test_generated_agent_files_carry_git_rules_and_point_at_agents_md(tmp_path, kind):
+    repo = generate(tmp_path, kind=kind)
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert "## Git and approvals" in agents and "explicit approval" in agents and "git add -A" in agents
+    assert "## Agent git rules" in (repo / "protocol.md").read_text(encoding="utf-8")
+    for name in ("CLAUDE.md", "GEMINI.md"):
+        pointer = (repo / name).read_text(encoding="utf-8")
+        assert "@AGENTS.md" in pointer and "Demo Study" in pointer
+
+
+def test_copyright_year_has_no_default_and_must_be_four_digits(tmp_path):
+    for bad in ("", "26", "year"):
+        with pytest.raises(Exception, match="four-digit year"):
+            copier.run_copy(
+                str(ROOT), tmp_path / f"bad-{bad or 'empty'}",
+                data={"project_name": "X", "author": "A", "purpose": "side_project", "confidentiality": "public", "copyright_year": bad},
+                defaults=True, unsafe=False, vcs_ref="HEAD",
+            )
+    with pytest.raises(Exception, match="copyright_year"):
+        copier.run_copy(
+            str(ROOT), tmp_path / "missing",
+            data={"project_name": "X", "author": "A", "purpose": "side_project", "confidentiality": "public"},
+            defaults=True, unsafe=False, vcs_ref="HEAD",
+        )
+    assert "Copyright (c) 2027 Test Author" in (generate(tmp_path / "ok", copyright_year="2027") / "LICENSE").read_text(encoding="utf-8")

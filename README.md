@@ -4,7 +4,7 @@ Schemas, validators, a small CLI, and a repo template for reproducible research 
 files that make a project understandable and re-runnable by someone else, human or AI agent: the project
 charter, data descriptors, run configs, harmonization records, run manifests, and compute and AI-use profiles.
 
-Status: v0.4.0. Python 3.11 or newer.
+Status: v0.5.0. Python 3.11 or newer.
 
 ## Install
 
@@ -16,20 +16,29 @@ uv run reprokit validate path/to/repo
 ## Start a new project
 
 ```
-uv run copier copy template path/to/new-repo
+uv run copier copy gh:AaronScherf/reprokit path/to/new-repo
 ```
 
-You are asked for the project name, purpose, confidentiality class (required, no default), author and
-license year. The generated repo has the folder layout, `AGENTS.md` rules for agents, a locked-environment
-setup, and CI that runs `reprokit validate` and a secret scan. In the new repo run `uv lock` once and commit
-`uv.lock`.
+This renders the latest tagged release. From a local clone, render the working tree instead with
+`uv run copier copy --vcs-ref HEAD . path/to/new-repo`.
+
+You are asked for the project name, purpose, confidentiality class and license year (both required, no default),
+and author. The generated repo has the folder layout, `AGENTS.md` rules for agents (commands, hard rules, git and
+approvals), `CLAUDE.md` and `GEMINI.md` pointers to it, a locked-environment setup, and CI that runs
+`reprokit validate` and a secret scan. In the new repo run `uv lock` once and commit `uv.lock`: CI uses
+`uv sync --locked`, so the first push fails without it.
+
+### Update a project to a newer template
+
+A project made with v0.5.0 or later records its template source and version in `.copier-answers.yml`. In a clean
+git repo, run `uv run copier update` to bring in the changes since that version; your edits to rendered files are
+kept and conflicts are marked. Projects made earlier have no answers file, so copy the changed files by hand
+(compare with a fresh render using the same answers).
 
 ## Project kinds
 
 - `study`: a data-driven research project (descriptors, configs, harmonization, run manifests).
 - `evidence`: a project built on a manifest of cited sources with verified claims; see [docs/evidence-kind.md](docs/evidence-kind.md).
-
-Run `copier copy` from a LOCAL clone of reprokit (as above). Using the git URL copies the whole repo root, not the template.
 
 ## Commands
 
@@ -38,6 +47,8 @@ Run `copier copy` from a LOCAL clone of reprokit (as above). Using the git URL c
 | `reprokit validate [repo_dir]` | Checks `project.yaml`, `compute.yaml`, `agents.yaml`, `config.yaml` and every `data/descriptors/*.yaml`, and for each `instances/<name>/` its `config.yaml`, `data/descriptors/*.yaml` and `harmonization/*.yaml`. Exit 0 if clean, 1 otherwise. A missing directory is an error. |
 | `reprokit quick-check [repo_dir]` | Runs the project's `quick_check.py` on made-up data and prints a plain PASS or FAIL message. The generated template supplies a working placeholder that must be replaced before it says anything about the project. |
 | `reprokit gate --baseline instances/a/config.yaml --config instances/b/config.yaml --records instances/b/harmonization` | Compares the two configs' providers by role. A provider change, or a role added or removed, needs a harmonization record named `<role>.yaml` in the records folder. Exit 1 and one line per missing or invalid record otherwise. Case and surrounding spaces in provider names are ignored. |
+| `reprokit --version` | Prints the installed reprokit version. |
+| `reprokit evidence-run`, `verify-sources`, `migrate-review` | The evidence kind's aggregate, online source check and review import; see [docs/evidence-kind.md](docs/evidence-kind.md). |
 | `reprokit manifest --config config.yaml --raw-dir data/raw --out outputs/manifest.json` | Hashes the files under `data/raw/<role>/` for each role in the config and writes a run manifest (code version, parameters, input hashes, installed package versions). |
 
 ## Reading the output

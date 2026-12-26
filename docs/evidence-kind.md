@@ -6,10 +6,11 @@ It is available from reprokit v0.4.0. Everything below runs without any account;
 
 ## Create a project
 
-Run Copier from a local clone of reprokit (not the git URL, which copies the whole repo root):
+Run Copier against the reprokit repository (the latest tagged release; add `--vcs-ref HEAD` to a local clone to
+render its working tree):
 
 ```
-uv run copier copy template path/to/new-repo
+uv run copier copy gh:AaronScherf/reprokit path/to/new-repo
 ```
 
 Answer `kind: evidence`. For an evidence project you are also asked `screening_pipeline` (default false).
@@ -192,8 +193,9 @@ it must never be written to a committed file or a log.
 
 ## Cost transparency
 
-Screening or extraction with an AI service costs money. Record those costs in `compute.yaml` and per record in
-`cost.usd`. Anything estimated over $1 needs the project owner's go-ahead first.
+Screening or extraction with an AI service costs money. Record those costs per record in
+`cost.usd` (`compute.yaml` describes the machine; spend limits are in `agents.yaml`). Anything estimated over $1 needs
+the project owner's go-ahead first.
 
 ## Not in v0.4.0
 

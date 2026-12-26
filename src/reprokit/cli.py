@@ -1,4 +1,5 @@
 import argparse
+import importlib.metadata
 import subprocess
 import sys
 from pathlib import Path
@@ -168,8 +169,16 @@ def _quick_check(repo_dir: Path) -> int:
     return subprocess.run([sys.executable, str(script.resolve())], cwd=repo_dir, check=False).returncode
 
 
+def _installed_version() -> str:
+    try:
+        return importlib.metadata.version("reprokit")
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown (not installed as a package)"
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="reprokit")
+    parser.add_argument("--version", action="version", version=f"reprokit {_installed_version()}")
     subcommands = parser.add_subparsers(dest="command", required=True)
     validate = subcommands.add_parser("validate")
     validate.add_argument("repo_dir", nargs="?", type=Path, default=Path("."))

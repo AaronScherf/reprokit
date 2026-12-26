@@ -1,6 +1,8 @@
 import shutil
 from pathlib import Path
 
+import pytest
+
 from reprokit.cli import main
 from reprokit.validate import validate_document
 
@@ -307,3 +309,9 @@ def test_validate_names_missing_quick_check_script(tmp_path, capsys):
     charter.write_text(charter.read_text().replace("schema_version: 0.1.0", "schema_version: 0.2.0") + "\nquick_check: uv run reprokit quick-check\n")
     assert main(["validate", str(target)]) == 1
     assert "project.yaml names a quick check but quick_check.py is missing. Add the script or remove the line." in capsys.readouterr().out
+
+def test_version_flag_prints_the_installed_version(capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.startswith("reprokit ")

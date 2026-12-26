@@ -1,6 +1,6 @@
 import pytest
 
-from reprokit.evidence_claims import check_claims, extract_markers
+from reprokit.evidence_claims import check_claims, extract_markers, unclosed_fence_line
 
 
 def _manifest(*entries):
@@ -82,3 +82,15 @@ def test_inline_triple_backtick_span_does_not_open_a_fence():
 def test_loose_scan_does_not_cross_newlines():
     # Documented deviation: a marker-like text split over lines is not reported as malformed.
     assert check_claims("x [@a,\n @b] y\n", OK, "s.md") == []
+
+def test_unclosed_fence_is_a_problem_naming_its_line():
+    text = "# Findings\n\n```python\nx = 1\n\nLater claim [@ghost-1].\n"
+    problems = check_claims(text, OK, "s.md")
+    assert [(p.location, "never closed" in p.message) for p in problems] == [("line 3", True)]
+    assert unclosed_fence_line(text) == 3
+
+
+def test_closed_fence_and_tilde_fence_are_not_reported():
+    assert unclosed_fence_line("```\ncode\n```\ntext\n") is None
+    assert unclosed_fence_line("~~~~\ncode\n~~~~~\n") is None
+    assert unclosed_fence_line("~~~\ncode\n") == 1
